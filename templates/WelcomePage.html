@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Protocol</title>
+    <style>
+        body {
+            background-image: url("{{ url_for('static', filename='images/welcomePage.png') }}");
+            background-size: cover; background-position: center; background-attachment: fixed;
+            color: #fff; font-family: monospace; text-align: center; margin: 0; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+        }
+        #loader {
+            position: absolute; top: 0; left: 0; background-color: black; color: #0f0;
+            width: 100%; height: 100%; z-index: 10; display: flex; align-items: center;
+            justify-content: center; font-size: 2em; font-family: monospace;
+            animation: flicker 1s infinite alternate;
+        }
+        @keyframes flicker { from { opacity: 1; } to { opacity: 0.6; } }
+        .content {
+            background-color: rgba(0, 0, 0, 0.8); border: 1px solid #0f0; border-radius: 10px;
+            padding: 30px; display: inline-block; width: 80%; max-width: 600px; box-shadow: 0 0 20px #0f0;
+        }
+        .typewriter h1 {
+            overflow: hidden; white-space: nowrap; border-right: .15em solid #0f0; margin: 0 auto;
+            letter-spacing: .05em; animation: typing 3s steps(40, end), blink .75s step-end infinite;
+        }
+        @keyframes typing { from { width: 0 } to { width: 100% } }
+        @keyframes blink { 50% { border-color: transparent } }
+        p { font-size: 1.5em; margin-top: 20px; color: #ccc; }
+        button {
+            padding: 15px 30px; font-size: 18px; color: #111; background-color: #0f0;
+            border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        button:hover { background-color: #4CAF50; box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3); }
+    </style>
+</head>
+<body>
+    <div id="loader">SYSTEM LOCKDOWN... ANALYZING ESCAPE ROUTES...</div>
+    <div class="content" id="main-content" style="display: none;">
+        <div class="typewriter">
+            <h1>TRAPPED: Initiate Escape Protocol!</h1>
+        </div>
+        <p>You're locked in. Crack the codes to escape.</p>
+        <a href="{{ url_for('puzzle_menu_page') }}">
+            <button>Begin Escape</button>
+        </a>
+    </div>
+    <script>
+        window.onload = function () {
+            setTimeout(() => {
+                document.getElementById("loader").style.display = "none";
+                document.getElementById("main-content").style.display = "block";
+            }, 5000); 
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape Status</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+     <style>
+        /* Specific styles for End page */
+        body {
+            /* Use default background or define a unique one */
+             background: linear-gradient(135deg, #1a0a1f 0%, #001020 100%);
+             color: #ddddff; /* Slightly different base color maybe */
+             --theme-rgb: 180, 180, 255; /* Example end-game theme color */
+        }
+
+        .container {
+            background: rgba(10, 0, 20, 0.9); /* Darker end container */
+            backdrop-filter: blur(8px); 
+            padding: 30px 40px; 
+            border: 2px solid currentColor; 
+            border-radius: 20px; 
+            width: 90%; max-width: 650px; 
+            box-shadow: 0 0 30px rgba(var(--theme-rgb, 180, 180, 255), 0.3), 0 0 15px currentColor inset;
+            animation: fadeInScaleUp 0.8s ease-out forwards;
+            z-index: 5; /* Above scanlines */
+        }
+        @keyframes fadeInScaleUp {
+            0% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        h1 { 
+            font-size: 2.5em; margin-bottom: 15px; color: #fff; 
+             text-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 2px #000;
+        }
+        .mission-report { 
+             margin-bottom: 25px; font-size: 1.1em; color: #d0d0ff; line-height: 1.6; 
+        }
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); 
+            gap: 15px; margin-bottom: 30px; text-align: left; 
+        }
+        .stat-item {
+            background-color: rgba(50, 30, 70, 0.6); padding: 12px; border-radius: 10px; 
+            border-left: 4px solid currentColor;
+        }
+        .stat-item strong { display: block; font-size: 1.2em; color: #fff; margin-bottom: 4px; } 
+        .stat-item span { font-size: 1em; color: #e0e0ff; } 
+        
+        /* Action button inherits from styles.css but can be tweaked */
+        .action-button { 
+             margin-top: 15px; 
+             /* Use main-action-button class from styles.css */
+        }
+
+        /* Classes for dynamic text color based on bonus/penalty */
+        .text-bonus { color: #afa; } /* Light green for positive bonus */
+        .text-penalty { color: #faa; } /* Light red for negative bonus or zero */
+
+    </style>
+</head>
+<body> <!-- No theme class needed unless you want a specific one for End page -->
+    <div class="container">
+        {# Calculate score percentage based on max_score_possible passed from app.py #}
+        {# Simplified max_score calculation: rely on max_score_possible from app.py #}
+        {% set max_score = max_score_possible if max_score_possible is defined and max_score_possible > 0 else 300 %}
+        {% set score_percent = (final_score / max_score * 100) if max_score > 0 else 0 %}
+
+        {% if "Aborted" in time_taken_str %}
+            <h1>ATTEMPT ABORTED</h1>
+            <p class="mission-report">Containment protocols re-engaged. You terminated the bypass sequence for the {{ mode_name }} systems. Security grid remains active.</p>
+        {% elif score_percent >= 80 %} <!-- Example threshold for full success -->
+            <h1>ESCAPE SUCCESSFUL!</h1>
+            <p class="mission-report">Remarkable! You've completely bypassed the {{ mode_name }} security layer. Freedom is yours... for now. Review your performance log.</p>
+        {% elif score_percent >= 50 %} <!-- Example threshold for partial success -->
+            <h1>PARTIAL BYPASS ACHIEVED</h1>
+            <p class="mission-report">You navigated some {{ mode_name }} protocols, but full system control eluded you. The facility remains on high alert.</p>
+        {% else %} <!-- Low score / likely failed or gave up quickly -->
+            <h1>CONTAINMENT MAINTAINED</h1>
+            <p class="mission-report">The {{ mode_name }} security systems proved too challenging. Your escape attempt has been logged and countermeasures deployed.</p>
+        {% endif %}
+
+        <div class="stats-grid">
+            <div class="stat-item">
+                <strong>Final Rating:</strong>
+                <span>{{ final_score }} Pts</span>
+            </div>
+            <div class="stat-item">
+                <strong>Hints Used:</strong>
+                <span>{{ hints_used }}</span>
+            </div>
+            <div class="stat-item">
+                <strong>Duration:</strong>
+                <span>{{ time_taken_str | default('N/A') }}</span>
+            </div>
+             {% if time_bonus_penalty is defined and time_bonus_penalty != 0 and "Aborted" not in time_taken_str %}
+            <div class="stat-item">
+                <strong>Time Adj.:</strong>
+                <span class="{% if time_bonus_penalty > 0 %}text-bonus{% else %}text-penalty{% endif %}"> {# APPLYING CLASS INSTEAD OF INLINE STYLE #}
+                    {{ ('+' if time_bonus_penalty > 0 else '') ~ time_bonus_penalty }} Pts
+                </span>
+            </div>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('puzzle_menu_page') }}" class="main-action-button secondary action-button">Return to Mainframe</a>
+    </div>
+     <!-- No helper panel or modal needed on End page -->
+</body>
+</html>

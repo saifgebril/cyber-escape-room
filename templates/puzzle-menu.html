@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Escape Routes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <style>
+        /* --- Styles specific to puzzle-menu --- */
+        /* Import moved to styles.css if preferred, or keep here */
+        /* @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap'); */
+        
+        /* Body background is handled by base styles.css, remove image here if defined in CSS */
+        body {
+            /* background-image: url("{{ url_for('static', filename='images/puzzle-menu.png') }}"); */
+            /* background-size: cover; background-position: center center; background-repeat: no-repeat; */
+            /* background-attachment: fixed; */
+            /* background-color: #0a0a1f; */ /* Set in styles.css */
+            color: #00ffcc; /* Base color, can be overridden by theme */
+            /* Keep flex display properties */
+             display: flex; flex-direction: column; align-items: center; justify-content: center;
+             padding: 30px; /* Add padding back if needed */
+        }
+
+        body::before { /* Optional overlay */
+            content: ""; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse at center, rgba(10, 10, 31, 0.1) 0%, rgba(10, 10, 31, 0.8) 70%, #0a0a1f 100%);
+            z-index: 0; /* Below scanlines */
+        }
+        
+        /* h1 style is mostly covered by base styles.css, add specifics */
+        h1 {
+            margin-bottom: 50px; 
+            font-size: 3em; 
+            letter-spacing: 2px; 
+            animation: pulseGlow 2s infinite alternate; 
+            z-index: 6; /* Above overlay/scanlines */
+        }
+        @keyframes pulseGlow { /* Keep animation */
+            from { text-shadow: 0 0 10px #00ffcc, 0 0 20px #00ffcc, 0 0 2px #000; }
+            to { text-shadow: 0 0 15px #00ddbb, 0 0 30px #00ddbb, 0 0 5px #000, 0 0 40px #00ffcc; }
+        }
+        
+        .puzzle-options-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px; width: 100%; max-width: 1200px; z-index: 6;
+        }
+        .option-card {
+            background: linear-gradient(145deg, rgba(0, 50, 70, 0.7), rgba(0, 20, 30, 0.85));
+            border: 2px solid #00ffcc; border-radius: 15px; padding: 25px; text-align: center; cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease, border-color 0.4s ease, background-image 0.4s ease; 
+            display: flex; flex-direction: column; justify-content: space-between; min-height: 200px;
+            box-shadow: 0 5px 20px rgba(0, 200, 150, 0.2); backdrop-filter: blur(5px);
+            position: relative; 
+        }
+         .option-card::before { 
+            content: ""; position: absolute; top: -2px; left: -2px; right: -2px; bottom: -2px;
+            border-radius: 15px; box-shadow: 0 0 0px #00ffcc inset;
+            opacity: 0; transition: opacity 0.4s ease, box-shadow 0.4s ease; pointer-events: none; 
+        }
+        .option-card:hover {
+            transform: translateY(-10px) scale(1.03); border-color: #99ffee;
+            background-image: linear-gradient(145deg, rgba(0, 70, 90, 0.8), rgba(0, 30, 50, 0.95));
+        }
+         .option-card:hover::before {
+            opacity: 1; box-shadow: 0 0 15px #00ffcc inset, 0 0 8px #00ffcc; 
+        }
+        .option-card a { text-decoration: none; color: inherit; display: flex; flex-direction: column; height: 100%; }
+        .option-title { color: #fff; font-size: 1.8em; font-weight: 700; margin-bottom: 10px; }
+        .option-description { color: #a0f0e0; font-size: 0.9em; line-height: 1.5; flex-grow: 1; text-align: left; margin-bottom: 10px;}
+        .room-tag {
+            color: #00ffcc; font-size: 0.85em; font-weight: bold; 
+            opacity: 0.6; padding-top: 8px; align-self: center; 
+        }
+        /* Flashes styling moved to styles.css */
+    </style>
+</head>
+<body>
+    <h1>CHOOSE YOUR PATH</h1>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <ul class=flashes>
+            {% for category, message in messages %}
+                <li class="{{ category }}">{{ message }}</li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+    <div class="puzzle-options-grid">
+        <div class="option-card">
+            <a href="{{ url_for('puzzle_type_page', mode_name_str='encryption') }}">
+                <div class="option-title">🗝️ Cipher Locks</div>
+                <p class="option-description">Decode cryptic locks on critical pathways. Each chamber has a more complex mechanism.</p>
+                <div class="room-tag">Room 1</div>
+            </a>
+        </div>
+        <div class="option-card">
+            <a href="{{ url_for('puzzle_type_page', mode_name_str='steganography') }}">
+                <div class="option-title">📜 Hidden Clues</div>
+                <p class="option-description">Find messages concealed in texts, symbols, or images. A sharp eye is crucial.</p>
+                <div class="room-tag">Room 2</div>
+            </a>
+        </div>
+        <div class="option-card">
+            <a href="{{ url_for('puzzle_type_page', mode_name_str='network') }}">
+                <div class="option-title">⚡ Security Grid</div>
+                <p class="option-description">Analyze lockdown protocols and data streams to find an open conduit. One wrong move triggers alarms.</p>
+                <div class="room-tag">Room 3</div>
+            </a>
+        </div>
+    </div>
+</body>
+</html>
