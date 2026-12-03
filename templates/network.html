@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grid Interface</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="theme-network"> <!-- MODIFIED HERE -->
+
+    <!-- Helper Panel Toggle Button -->
+    <button class="helper-panel-toggle" id="helperPanelToggle">🛠️</button>
+
+    <div class="page-header">
+        <h1>Security Grid Interface</h1>
+        {% if puzzle %}
+        <div class="status-bar">
+            <div>Node: <span>{{ puzzle.level_number }}/{{ puzzle.mode_max_level }}</span></div>
+            <div>Progress: <span>{{ game_state.score }}</span></div>
+            <div>Hints: <span>{{ game_state.hints_used }}</span></div>
+        </div>
+        {% endif %}
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <ul class=flashes>
+            {% for category, message in messages %}
+                <li class="{{ category }}">{{ message }}</li>
+            {% endfor %}
+            </ul>
+        {% endif %}
+    {% endwith %}
+    {% if puzzle %}
+        <div class="puzzle-container">
+            <h2>{{ puzzle.title }}</h2>
+            <div class="puzzle-description">
+                <p>{{ puzzle.description }}</p>
+            </div>
+            <div class="network-rules">
+                <h3>Active Protocols:</h3>
+                <ul>
+                    {% for rule in puzzle.content_rules %}
+                    <li>{{ loop.index }}. {{ rule.description }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="network-connections">
+                <h3>Scan Access Points:</h3>
+                <p style="text-align:left; padding-left:5px; font-size:0.85em; color:#aaa;">Select an unlocked point:</p>
+                <form action="{{ url_for('submit_answer_page', mode_name_str=current_mode_name) }}" method="POST">
+                    <ul>
+                        {% for conn in puzzle.content_connections %}
+                        <li>
+                            <label>
+                                <input type="radio" name="network_choice" value="{{ loop.index }}" required>
+                                {{ conn }}
+                            </label>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    <div class="action-buttons">
+                        <button type="submit" class="main-action-button">Attempt Connection</button>
+                        <a href="{{ url_for('hint_page', mode_name_str=current_mode_name) }}" class="main-action-button secondary">Query System</a>
+                        <a href="{{ url_for('force_end_game_page') }}" class="main-action-button abort abort-action-button">Disengage</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% else %}
+        <div class="level-selection-container">
+            <h2>Select Security Node</h2>
+            <div class="levels-grid">
+                {# Level Locking Logic #}
+                {% set completed_levels_set = game_state.completed_levels | map('int') | list if game_state.completed_levels else [] %}
+                {% set highest_playable_level = (completed_levels_set | length) + 1 %}
+                {% set mode_is_fully_completed = current_mode_name in fully_completed_modes %}
+
+                {% for level_info in levels_data %}
+                    {# A level is locked if the mode isn't fully completed AND it's beyond the highest playable level #}
+                    {% set is_locked = not mode_is_fully_completed and level_info.id > highest_playable_level %}
+                    <a href="{{ url_for('puzzle_type_page', mode_name_str=current_mode_name, start_level=level_info.id) if not is_locked else '#' }}"
+                       class="level-button-link {{ 'locked' if is_locked }}">
+                        {{ level_info.display_name }}
+                        {% if is_locked %}
+                            <span class="lock-icon">🔒</span>
+                        {% endif %}
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+    <div class="action-buttons" style="margin-top: 30px;">
+         <a href="{{ url_for('puzzle_menu_page') }}" class="main-action-button secondary">Return to Routes</a>
+    </div>
+
+    <!-- Modal for Abort Confirmation -->
+    <div class="modal-overlay" id="abortModal">
+        <div class="modal-content">
+            <h3>Confirm Action</h3>
+            <p>Are you sure you want to disengage from this grid?</p>
+            <div class="modal-buttons">
+                <button class="modal-button-cancel" id="cancelAbort">Cancel</button>
+                <button class="modal-button-confirm" id="confirmAbort">Disengage</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Helper Panel -->
+    <div class="helper-panel" id="helperPanel">
+        <button class="helper-panel-close" id="helperPanelClose">×</button>
+        <h4>Assistance Tools</h4>
+        <label for="scratchpad" style="font-size:0.9em; display:block; margin-bottom:5px;">Scratchpad:</label>
+        <textarea id="scratchpad" placeholder="Make notes here..."></textarea>
+        <div class="cipher-alphabets">
+             <p><strong>Alpha:</strong> A B C D E F G H I J K L M N O P Q R S T U V W X Y Z</p>
+             <p><strong>ROT13:</strong> N O P Q R S T U V W X Y Z A B C D E F G H I J K L M</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Modal Logic
+            const abortButton = document.querySelector('.abort-action-button');
+            const abortModal = document.getElementById('abortModal');
+            const cancelAbortButton = document.getElementById('cancelAbort');
+            const confirmAbortButton = document.getElementById('confirmAbort');
+
+            if (abortButton && abortModal && cancelAbortButton && confirmAbortButton) {
+                abortButton.addEventListener('click', function(event) {
+                    event.preventDefault(); 
+                    abortModal.classList.add('active');
+                });
+                cancelAbortButton.addEventListener('click', function() { abortModal.classList.remove('active'); });
+                confirmAbortButton.addEventListener('click', function() { window.location.href = abortButton.href; });
+                abortModal.addEventListener('click', function(event) { if (event.target === abortModal) { abortModal.classList.remove('active'); } });
+            }
+
+            // Helper Panel Logic
+            const helperPanelToggle = document.getElementById('helperPanelToggle');
+            const helperPanel = document.getElementById('helperPanel');
+            const helperPanelClose = document.getElementById('helperPanelClose');
+
+            if (helperPanelToggle && helperPanel && helperPanelClose) { 
+                helperPanelToggle.addEventListener('click', () => { helperPanel.classList.toggle('active'); });
+                helperPanelClose.addEventListener('click', () => { helperPanel.classList.remove('active'); });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,389 @@
+/* --- Global Styles & Resets (Example) --- */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto+Mono:wght@300;400;700&display=swap');
+
+:root {
+    --primary-font: 'Roboto Mono', monospace;
+    --heading-font: 'Orbitron', sans-serif;
+    --background-color: #0a0a1f; /* Default dark blue/purple */
+    --text-color: #e0e0ff;
+    --accent-color-default: #00ffcc;
+    --accent-rgb-default: 0, 255, 204; /* For rgba() */
+
+    --success-color: #28a745;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --info-color: #17a2b8;
+
+    /* Theme specific accents (can be overridden) */
+    --theme-encryption-accent: #00dd77;
+    --theme-network-accent-rgb: 0, 180, 220;
+    --theme-steganography-accent-rgb: 120, 120, 140;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--primary-font);
+    background-color: var(--background-color);
+    color: var(--text-color);
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    position: relative; /* For ::before pseudo-elements to be fixed relative to viewport */
+}
+
+/* Scanlines overlay for all pages for a retro feel */
+body::after {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+        transparent,
+        transparent 2px,
+        rgba(50, 50, 80, 0.04) 2px, /* Subtle scanlines */
+        rgba(50, 50, 80, 0.04) 4px
+    );
+    pointer-events: none;
+    z-index: 5; /* Above themed backgrounds but below modals/content */
+}
+
+
+h1, h2, h3 {
+    font-family: var(--heading-font);
+    color: #fff;
+    margin-bottom: 15px;
+    text-shadow: 0 0 5px currentColor, 0 0 2px #000;
+}
+h1 { font-size: 2.2em; }
+h2 { font-size: 1.8em; }
+
+/* --- Page Header & Status Bar --- */
+.page-header {
+    width: 100%;
+    max-width: 900px;
+    text-align: center;
+    margin-bottom: 30px;
+    padding: 15px;
+    background: rgba(10, 0, 30, 0.5);
+    border: 1px solid rgba(var(--accent-rgb-default), 0.3);
+    border-radius: 8px;
+    box-shadow: 0 0 15px rgba(var(--accent-rgb-default), 0.1);
+}
+.status-bar {
+    display: flex;
+    justify-content: space-around;
+    font-size: 0.9em;
+    color: #ccc;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(var(--accent-rgb-default), 0.2);
+}
+.status-bar div span {
+    color: #fff;
+    font-weight: bold;
+}
+
+/* --- Flashed Messages --- */
+.flashes {
+    list-style-type: none;
+    padding: 0;
+    width: 100%;
+    max-width: 700px;
+    margin-bottom: 20px;
+    position: relative; 
+    z-index: 100; 
+}
+.flashes li {
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    border: 1px solid;
+    color: #fff;
+    text-align: center;
+    font-size: 0.95em;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    animation: fadeInAndSlideDown 0.5s ease-out forwards;
+}
+@keyframes fadeInAndSlideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.flashes .success { background-color: rgba(40, 167, 69, 0.8); border-color: var(--success-color); }
+.flashes .warning { background-color: rgba(255, 193, 7, 0.8); border-color: var(--warning-color); color: #333; }
+.flashes .danger, .flashes .error { background-color: rgba(220, 53, 69, 0.8); border-color: var(--danger-color); }
+.flashes .info { background-color: rgba(23, 162, 184, 0.8); border-color: var(--info-color); }
+
+
+/* --- Containers --- */
+.puzzle-container, .level-selection-container {
+    background: rgba(20, 20, 40, 0.85); 
+    backdrop-filter: blur(5px);
+    padding: 25px 30px;
+    border-radius: 15px;
+    border: 1px solid rgba(var(--accent-rgb-default), 0.4);
+    width: 100%;
+    max-width: 700px;
+    box-shadow: 0 0 25px rgba(var(--accent-rgb-default), 0.15), 0 0 10px rgba(var(--accent-rgb-default), 0.2) inset;
+    text-align: center;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 10; 
+}
+.puzzle-description p, .puzzle-content, .puzzle-content-steganography {
+    margin-bottom: 15px;
+    line-height: 1.7;
+    font-size: 1em;
+    color: #c0c0e0;
+    text-align: left;
+}
+.puzzle-content strong { color: #fff; }
+.puzzle-content-steganography {
+    white-space: pre-wrap; 
+    background: rgba(0,0,0,0.2);
+    padding: 10px;
+    border-radius: 5px;
+    font-family: 'Courier New', Courier, monospace;
+    border: 1px solid rgba(var(--accent-rgb-default), 0.1);
+}
+.image-container-steganography img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 2px solid rgba(var(--accent-rgb-default), 0.3);
+    margin-top: 15px;
+}
+
+/* --- Forms & Inputs --- */
+form input[type="text"], form textarea {
+    width: calc(100% - 24px);
+    padding: 12px;
+    margin-bottom: 20px;
+    border-radius: 5px;
+    border: 1px solid rgba(var(--accent-rgb-default), 0.5);
+    background-color: rgba(0,0,0,0.3);
+    color: #fff;
+    font-family: var(--primary-font);
+    font-size: 1em;
+}
+form input[type="text"]:focus, form textarea:focus {
+    outline: none;
+    border-color: var(--accent-color-default);
+    box-shadow: 0 0 8px var(--accent-color-default);
+}
+form input[type="radio"] { margin-right: 8px; }
+.network-connections ul { list-style: none; padding: 0; text-align: left; }
+.network-connections li label { display: block; padding: 8px; border-radius: 4px; transition: background-color 0.2s ease; cursor: pointer; }
+.network-connections li label:hover { background-color: rgba(var(--accent-rgb-default), 0.1); }
+
+/* --- Buttons --- */
+.action-buttons { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-top: 20px; }
+.main-action-button {
+    padding: 10px 20px;
+    font-family: var(--heading-font);
+    font-size: 1em;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    background-color: var(--accent-color-default);
+    color: #050a10;
+    box-shadow: 0 4px 10px rgba(var(--accent-rgb-default), 0.2);
+}
+.main-action-button:hover {
+    background-color: lighten(var(--accent-color-default), 10%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(var(--accent-rgb-default), 0.3);
+}
+.main-action-button:active {
+    transform: translateY(0px) scale(0.98);
+}
+.main-action-button.secondary {
+    background-color: transparent;
+    color: var(--accent-color-default);
+    border: 1px solid var(--accent-color-default);
+}
+.main-action-button.secondary:hover {
+    background-color: rgba(var(--accent-rgb-default), 0.15);
+}
+.main-action-button.abort {
+    background-color: var(--danger-color);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(220,53,69, 0.3);
+}
+.main-action-button.abort:hover {
+    background-color: lighten(var(--danger-color), 10%);
+     box-shadow: 0 8px 15px rgba(220,53,69, 0.4);
+}
+
+
+/* Level Selection */
+.levels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+.level-button-link {
+    display: block;
+    padding: 15px;
+    background-color: rgba(var(--accent-rgb-default), 0.1);
+    border: 1px solid rgba(var(--accent-rgb-default), 0.3);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 8px;
+    text-align: center;
+    transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
+}
+.level-button-link:hover {
+    background-color: rgba(var(--accent-rgb-default), 0.25);
+    border-color: var(--accent-color-default);
+    transform: scale(1.03);
+}
+
+/* --- Modal Styles --- */
+.modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s 0.3s;
+    z-index: 1000; 
+}
+.modal-overlay.active { opacity: 1; visibility: visible; transition: opacity 0.3s ease, visibility 0s 0s; }
+.modal-content {
+    background: var(--background-color);
+    padding: 30px; border-radius: 10px;
+    border: 1px solid var(--accent-color-default);
+    width: 90%; max-width: 450px; text-align: center;
+    box-shadow: 0 0 30px rgba(var(--accent-rgb-default), 0.3);
+    transform: scale(0.9); transition: transform 0.3s ease;
+}
+.modal-overlay.active .modal-content { transform: scale(1); }
+.modal-buttons { margin-top: 25px; display: flex; justify-content: space-around; }
+.modal-button-cancel, .modal-button-confirm { /* Inherits from .main-action-button effectively */ }
+.modal-button-confirm { background-color: var(--danger-color); color: #fff; }
+.modal-button-confirm:hover { background-color: lighten(var(--danger-color), 10%); }
+
+/* --- Helper Panel --- */
+.helper-panel-toggle {
+    position: fixed; top: 15px; right: 15px;
+    background-color: rgba(var(--accent-rgb-default),0.8); color: #030310;
+    border: none; border-radius: 50%; width: 40px; height: 40px;
+    font-size: 1.5em; cursor: pointer; z-index: 999;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.helper-panel-toggle:hover { transform: scale(1.1); background-color: var(--accent-color-default); }
+.helper-panel {
+    position: fixed; top: 0; right: -320px; 
+    width: 300px; height: 100%;
+    background-color: rgba(10, 10, 30, 0.95);
+    backdrop-filter: blur(8px);
+    border-left: 2px solid var(--accent-color-default);
+    padding: 20px;
+    box-shadow: -5px 0 15px rgba(0,0,0,0.4);
+    transition: right 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    z-index: 998;
+    overflow-y: auto;
+}
+.helper-panel.active { right: 0; }
+.helper-panel-close {
+    position: absolute; top: 10px; right: 10px;
+    background: none; border: none; color: #fff; font-size: 1.8em; cursor: pointer;
+}
+.helper-panel h4 { margin-top: 0; color: var(--accent-color-default); }
+.helper-panel textarea#scratchpad {
+    width: 100%; height: 150px;
+    background: rgba(0,0,0,0.4); color: #ddd; border: 1px solid rgba(var(--accent-rgb-default), 0.3);
+    padding: 8px; font-size: 0.9em; margin-bottom: 15px;
+}
+.cipher-alphabets p { font-size: 0.8em; line-height: 1.4; margin-bottom: 5px; color: #bbb; }
+.cipher-alphabets strong { color: #ddd; }
+
+
+/* --- Theme Specific Backgrounds --- */
+
+/* General ::before setup for backgrounds */
+body.theme-encryption::before,
+body.theme-network::before,
+body.theme-steganography::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1; 
+    pointer-events: none; 
+}
+
+/* Encryption Theme: Static Digital Grid */
+body.theme-encryption::before {
+    background-image:
+        repeating-linear-gradient(var(--theme-encryption-accent, #00dd77) 0 1px, transparent 1px 30px), 
+        repeating-linear-gradient(90deg, var(--theme-encryption-accent, #00dd77) 0 1px, transparent 1px 30px); 
+    opacity: 0.08; 
+}
+
+/* Network Theme: Static Data Grid / Connections */
+body.theme-network::before {
+    background-image:
+        repeating-linear-gradient(
+            45deg,
+            rgba(var(--theme-network-accent-rgb, 0, 180, 220), 0.06),
+            rgba(var(--theme-network-accent-rgb, 0, 180, 220), 0.06) 1px,
+            transparent 1px,
+            transparent 30px
+        ),
+        repeating-linear-gradient(
+            -45deg,
+            rgba(var(--theme-network-accent-rgb, 0, 180, 220), 0.06),
+            rgba(var(--theme-network-accent-rgb, 0, 180, 220), 0.06) 1px,
+            transparent 1px,
+            transparent 30px
+        ),
+        radial-gradient( 
+            circle at 15px 15px,
+            rgba(var(--theme-network-accent-rgb, 0, 180, 220), 0.1) 1px,
+            transparent 2px
+        );
+    background-size:
+        30px 30px,
+        30px 30px,
+        30px 30px;
+    opacity: 0.7;
+}
+
+/* Steganography Theme: Static Subtle Noise */
+body.theme-steganography::before {
+    background-image: radial-gradient(rgba(var(--theme-steganography-accent-rgb, 120,120,140), 0.04) 0.5px, transparent 0.5px),
+                      radial-gradient(rgba(var(--theme-steganography-accent-rgb, 120,120,140), 0.04) 0.5px, transparent 0.5px);
+    background-size: 2.5px 2.5px; 
+    background-position: 0 0, 1.25px 1.25px; 
+    opacity: 0.4; 
+}
+
+/* Ensure theme specific body classes can override default background if needed */
+body.theme-encryption {
+    background-color: #030805;
+    --accent-color-default: var(--theme-encryption-accent);
+    --accent-rgb-default: 0, 221, 119;
+}
+body.theme-network {
+    background-color: #02040c;
+    --accent-color-default: #00b4d8;
+    --accent-rgb-default: 0, 180, 216;
+}
+body.theme-steganography {
+    background-color: #0c0c12;
+    --accent-color-default: #90a4c7;
+    --accent-rgb-default: 144, 164, 199;
+}
